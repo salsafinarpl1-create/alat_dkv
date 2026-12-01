@@ -6,7 +6,7 @@ import Link from "next/link";
 import { ArrowLeft, PlusCircle, Trash2, Power } from "lucide-react";
 import { Suspense } from "react";
 
-// Izinkan blocking route untuk autentikasi berbasis cookies/runtime
+// Izinkan blocking route untuk autentikasi berbasis cookies/runtime pada Next.js versi terbaru
 export const instant = false;
 
 async function TabelInventaris() {
