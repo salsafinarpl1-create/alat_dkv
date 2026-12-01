@@ -4,7 +4,14 @@ import { useActionState, useEffect, useState } from "react";
 import { ajukanPeminjaman } from "@/actions/peminjaman";
 import { supabasePublic } from "@/lib/supabase";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import {
+  ArrowLeft,
+  Package,
+  User,
+  FileText,
+  Calendar,
+  Hash,
+} from "lucide-react";
 
 interface AlatItem {
   id: number | string;
@@ -69,7 +76,7 @@ export default function AjukanPage({
   }, []);
 
   return (
-    <div className="max-w-xl mx-auto space-y-6 pb-12 px-4 sm:px-0">
+    <div className="max-w-xl mx-auto space-y-6 pb-16 px-4 sm:px-0">
       {/* Tombol Kembali ke Beranda */}
       <div>
         <Link
@@ -81,9 +88,10 @@ export default function AjukanPage({
         </Link>
       </div>
 
+      {/* Kartu Formulir Utama */}
       <div className="bg-white p-8 rounded-3xl shadow-sm border border-slate-200/80 space-y-6">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800">
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
             Formulir Peminjaman Alat
           </h1>
           <p className="text-sm text-slate-500 mt-1">
@@ -92,28 +100,29 @@ export default function AjukanPage({
         </div>
 
         {state?.success && (
-          <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 p-4 rounded-xl text-sm font-medium">
+          <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 p-4 rounded-2xl text-sm font-medium animate-in fade-in">
             {state.message}
           </div>
         )}
 
         {state?.message && !state?.success && (
-          <div className="bg-rose-50 border border-rose-200 text-rose-800 p-4 rounded-xl text-sm font-medium">
+          <div className="bg-rose-50 border border-rose-200 text-rose-800 p-4 rounded-2xl text-sm font-medium animate-in fade-in">
             {state.message}
           </div>
         )}
 
-        <form action={formAction} className="space-y-4">
+        <form action={formAction} className="space-y-5">
+          {/* Pilih Alat */}
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">
-              Pilih Alat
+            <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+              <Package className="w-3.5 h-3.5 text-blue-600" /> Pilih Alat
             </label>
             <select
               name="alat_id"
               value={selectedAlat}
               onChange={(e) => setSelectedAlat(e.target.value)}
               required
-              className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-sm bg-white"
+              className="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm bg-slate-50/50 transition"
             >
               <option value="">
                 {loadingAlat
@@ -127,21 +136,24 @@ export default function AjukanPage({
               ))}
             </select>
             {state?.errors?.alat_id && (
-              <p className="text-xs text-rose-600 mt-1">{state.errors.alat_id}</p>
+              <p className="text-xs text-rose-600 mt-1">
+                {state.errors.alat_id}
+              </p>
             )}
           </div>
 
+          {/* Nama Peminjam & Kelas */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
-                Nama Peminjam
+              <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                <User className="w-3.5 h-3.5 text-blue-600" /> Nama Peminjam
               </label>
               <input
                 type="text"
                 name="peminjam"
                 required
                 placeholder="Contoh: Budi Santoso"
-                className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-sm"
+                className="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm bg-slate-50/50 transition"
               />
               {state?.errors?.peminjam && (
                 <p className="text-xs text-rose-600 mt-1">
@@ -150,7 +162,7 @@ export default function AjukanPage({
               )}
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
+              <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
                 Kelas
               </label>
               <input
@@ -158,24 +170,27 @@ export default function AjukanPage({
                 name="kelas"
                 required
                 placeholder="Contoh: XI DKV 1"
-                className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-sm"
+                className="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm bg-slate-50/50 transition"
               />
               {state?.errors?.kelas && (
-                <p className="text-xs text-rose-600 mt-1">{state.errors.kelas}</p>
+                <p className="text-xs text-rose-600 mt-1">
+                  {state.errors.kelas}
+                </p>
               )}
             </div>
           </div>
 
+          {/* Keperluan */}
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">
-              Keperluan
+            <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+              <FileText className="w-3.5 h-3.5 text-blue-600" /> Keperluan
             </label>
             <textarea
               name="keperluan"
               required
               rows={3}
               placeholder="Contoh: Praktik Fotografi Studio Iklan (min. 5 karakter)"
-              className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-sm"
+              className="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm bg-slate-50/50 transition resize-none"
             ></textarea>
             {state?.errors?.keperluan && (
               <p className="text-xs text-rose-600 mt-1">
@@ -184,10 +199,11 @@ export default function AjukanPage({
             )}
           </div>
 
+          {/* Jumlah & Tanggal */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
-                Jumlah (1-5)
+              <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                <Hash className="w-3.5 h-3.5 text-blue-600" /> Jumlah (1-5)
               </label>
               <input
                 type="number"
@@ -196,7 +212,7 @@ export default function AjukanPage({
                 max={5}
                 defaultValue={1}
                 required
-                className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-sm"
+                className="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm bg-slate-50/50 transition"
               />
               {state?.errors?.jumlah && (
                 <p className="text-xs text-rose-600 mt-1">
@@ -205,14 +221,14 @@ export default function AjukanPage({
               )}
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
-                Tanggal Pinjam
+              <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                <Calendar className="w-3.5 h-3.5 text-blue-600" /> Tgl Pinjam
               </label>
               <input
                 type="date"
                 name="tgl_pinjam"
                 required
-                className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-sm"
+                className="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm bg-slate-50/50 transition"
               />
               {state?.errors?.tgl_pinjam && (
                 <p className="text-xs text-rose-600 mt-1">
@@ -221,14 +237,14 @@ export default function AjukanPage({
               )}
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
-                Tanggal Kembali
+              <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                <Calendar className="w-3.5 h-3.5 text-blue-600" /> Tgl Kembali
               </label>
               <input
                 type="date"
                 name="tgl_kembali"
                 required
-                className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-sm"
+                className="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm bg-slate-50/50 transition"
               />
               {state?.errors?.tgl_kembali && (
                 <p className="text-xs text-rose-600 mt-1">
@@ -238,12 +254,15 @@ export default function AjukanPage({
             </div>
           </div>
 
+          {/* Tombol Submit */}
           <button
             type="submit"
             disabled={pending}
-            className="w-full bg-blue-600 text-white font-semibold py-2.5 rounded-xl hover:bg-blue-700 transition shadow disabled:opacity-50"
+            className="w-full mt-2 inline-flex items-center justify-center bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3.5 rounded-xl shadow-md shadow-blue-600/30 transition-all transform hover:-translate-y-0.5 disabled:opacity-50 disabled:hover:translate-y-0"
           >
-            {pending ? "Memproses..." : "Ajukan Permohonan Peminjaman"}
+            {pending
+              ? "Memproses Permohonan..."
+              : "Ajukan Permohonan Peminjaman"}
           </button>
         </form>
       </div>
