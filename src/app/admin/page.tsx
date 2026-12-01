@@ -10,20 +10,39 @@ import {
   Clock,
   XCircle,
   RotateCcw,
+  Filter,
 } from "lucide-react";
 
 // Izinkan blocking route untuk autentikasi berbasis cookies/runtime
 export const instant = false;
 
-export default async function AdminDashboardPage() {
+interface PageProps {
+  searchParams: Promise<{ status?: string }>;
+}
+
+export default async function AdminDashboardPage({ searchParams }: PageProps) {
   const isAuth = await verifyAdminSession();
   if (!isAuth) redirect("/admin/login");
 
+  const resolvedSearchParams = await searchParams;
+  const currentFilter = resolvedSearchParams?.status || "semua";
+
   // Ambil data peminjaman beserta relasi alat
-  const { data: peminjamanList, error } = await supabaseAdmin
+  let query = supabaseAdmin
     .from("peminjaman_alat")
     .select("*, alat:alat_id(nama)")
     .order("id", { ascending: false });
+
+  // Terapkan filter berdasarkan status jika dipilih
+  if (currentFilter !== "semua") {
+    if (currentFilter === "disetujui") {
+      query = query.eq("status", "dipinjam");
+    } else {
+      query = query.eq("status", currentFilter);
+    }
+  }
+
+  const { data: peminjamanList, error } = await query;
 
   return (
     <div className="max-w-6xl mx-auto space-y-8 pb-16 px-4 sm:px-6">
@@ -31,7 +50,7 @@ export default async function AdminDashboardPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-3xl shadow-sm border border-slate-200/80">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            Dasbor Kelola Peminjaman
+            Dashboard Kelola Peminjaman
           </h1>
           <p className="text-sm text-slate-500 mt-1">
             Persetujuan, penyerahan, dan pengembalian peralatan laboratorium
@@ -58,11 +77,40 @@ export default async function AdminDashboardPage() {
         </div>
       </div>
 
+      {/* Filter Status Peminjaman */}
+      <div className="bg-white p-4 sm:p-5 rounded-3xl shadow-sm border border-slate-200/80 flex flex-wrap items-center gap-2">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-400 mr-2 px-2">
+          <Filter className="w-4 h-4" /> Filter Status:
+        </div>
+        {[
+          { label: "Semua", value: "semua" },
+          { label: "Menunggu", value: "menunggu" },
+          { label: "Disetujui / Dipinjam", value: "disetujui" },
+          { label: "Dikembalikan", value: "dikembalikan" },
+          { label: "Ditolak", value: "ditolak" },
+        ].map((tab) => {
+          const isActive = currentFilter === tab.value;
+          return (
+            <Link
+              key={tab.value}
+              href={`/admin?status=${tab.value}`}
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                isActive
+                  ? "bg-blue-600 text-white shadow-md shadow-blue-600/20"
+                  : "bg-slate-100 hover:bg-slate-200 text-slate-600"
+              }`}
+            >
+              {tab.label}
+            </Link>
+          );
+        })}
+      </div>
+
       {/* Tabel Data Peminjaman */}
       <div className="bg-white rounded-3xl shadow-sm border border-slate-200/80 overflow-hidden">
         <div className="p-6 border-b border-slate-100 flex items-center justify-between">
           <h2 className="font-bold text-slate-900 text-lg">
-            Daftar Permohonan Masuk ({peminjamanList?.length || 0})
+            Daftar Permohonan ({peminjamanList?.length || 0})
           </h2>
         </div>
 
@@ -94,7 +142,7 @@ export default async function AdminDashboardPage() {
               {(!peminjamanList || peminjamanList.length === 0) && !error && (
                 <tr>
                   <td colSpan={6} className="text-center py-12 text-slate-400">
-                    Belum ada permohonan peminjaman alat saat ini.
+                    Tidak ada data permohonan peminjaman untuk filter ini.
                   </td>
                 </tr>
               )}
@@ -189,8 +237,8 @@ export default async function AdminDashboardPage() {
                               type="text"
                               name="alasan"
                               required
-                              placeholder="Alasan tolak (min 5)..."
-                              className="px-3 py-1.5 border border-slate-300 rounded-xl text-xs outline-none focus:ring-2 focus:ring-rose-500 w-36 bg-slate-50"
+                              placeholder="Alasan tolak..."
+                              className="px-3 py-1.5 border border-slate-300 rounded-xl text-xs outline-none focus:ring-2 focus:ring-rose-500 w-32 bg-slate-50"
                             />
                             <button
                               type="submit"
