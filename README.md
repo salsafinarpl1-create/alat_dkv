@@ -1,36 +1,73 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Peminjaman & Inventaris Lab DKV (XII RPL 1)
 
-## Getting Started
+Aplikasi web berbasis Next.js dan Supabase untuk mengelola inventaris peralatan laboratorium Desain Komunikasi Visual (DKV) serta memproses permohonan peminjaman oleh siswa secara digital dan terstruktur.
 
-First, run the development server:
+## 1. Nama Aplikasi dan Alamat Vercel
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- **Nama Aplikasi:** Peminjaman Alat Lab DKV
+- **Alamat Vercel (URL):** [https://alat-dkv.vercel.app](https://alat-dkv.vercel.app) _(Sesuaikan dengan URL deployment Vercel Anda)_
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 2. Cara Menjalankan di Laptop (Lokal)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Ikuti langkah-langkah berikut untuk menjalankan proyek ini di komputer lokal Anda:
 
-## Learn More
+1. **Clone repositori** atau buka folder proyek di terminal (VS Code).
+2. **Install dependensi** dengan perintah:
+   ```bash
+   npm install
+   ```
+3. Jalankan server pengembangan
+   npm run dev
+4. **Buat file `.env.local`** di root direktori proyek, lalu isi variabel lingkungan berikut (tanpa nilai aslinya):
+   - `NEXT_PUBLIC_SUPABASE_URL=`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY=`
+   - `SUPABASE_SERVICE_ROLE_KEY=`
+   - `ADMIN_SECRET_KEY=adminlabdkv`
 
-To learn more about Next.js, take a look at the following resources:
+## 3, Daftar Halaman dan Fungsinya
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+/(Beranda / Katalog Utama): Menampilkan daftar peralatan lab yang tersedia beserta status ketersediaan dan tombol untuk mengajukan peminjaman.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+/admin/login: Halaman khusus autentikasi masuk bagi pengurus lab atau guru piket (admin).
 
-## Deploy on Vercel
+/admin (Dashboard Peminjaman): Dasbor utama admin untuk memantau, memfilter (Semua, Menunggu, Disetujui, Dikembalikan, Ditolak), menyetujui, menyerahkan, atau menerima kembali alat dari peminjam.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+/admin/alat (Kelola Inventaris): Halaman manajemen stok alat, mengubah status aktif/nonaktif, serta menghapus data alat dari sistem.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+/admin/alat/tambah: Halaman khusus untuk menginput dan menyimpan data peralatan baru ke dalam inventaris lab.
+
+## 4, Aturan Bisnis dan Lapisan Penerapannya
+
+Validasi Sesi Admin: Setiap tindakan manajemen data (tambah, hapus, ubah status) divalidasi pada lapisan server (Server Actions & Middleware) untuk memastikan hanya admin terotentikasi yang dapat mengaksesnya.
+
+Aturan Stok & Peminjaman:
+
+Jumlah unit stok yang dipinjam tidak boleh melebihi batas stok aktif yang tersedia di inventaris (lapisan server).
+
+Status peminjaman melewati alur yang ketat: menunggu ➔ dipinjam (diserahkan) ➔ dikembalikan atau ditolak (lapisan basis data & server).
+
+## 5, Keamanan (Security)
+
+Kunci & Variabel Rahasia yang Dipakai: Menggunakan SUPABASE_SERVICE_ROLE_KEY untuk operasi database administratif dan ADMIN_SECRET_KEY untuk validasi kata sandi admin di sisi server.
+
+Pengamanan RLS (Row Level Security):
+
+Tabel alat dan peminjaman_alat di Supabase dilindungi oleh aturan RLS.
+
+Akses tulis/mutasi data (INSERT, UPDATE, DELETE) ditutup rapat dari sisi klien publik dan hanya diizinkan melalui Server Actions yang menggunakan kredensial admin terverifikasi.
+
+## 6, Masalah yang Ditemui, Gejala, Penyebab, dan Perbaikan
+
+Masalah: Error prerendering saat build di Next.js (Route encountered runtime data during prerendering).
+
+Gejala: Muncul error cookies() atau headers() diakses di luar <Suspense> saat proses build atau runtime.
+
+Penyebab: Next.js mencoba melakukan prerender statis pada halaman dinamis yang memerlukan pembacaan kuki sesi admin.
+
+Perbaikan: Menambahkan konfigurasi dinamis export const instant = false; pada halaman terkait agar rute ditangani secara dynamic/blocking secara aman.
+
+## 7, Bagian yang Belum Selesai
+
+Fitur ekspor laporan rekapitulasi data peminjaman ke format PDF atau Excel (.xlsx) untuk arsip bulanan laboratorium DKV.
