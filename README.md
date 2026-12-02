@@ -5,9 +5,8 @@ Aplikasi web berbasis Next.js dan Supabase untuk mengelola inventaris peralatan 
 ## 1. Nama Aplikasi dan Alamat Vercel
 
 - **Nama Aplikasi:** Peminjaman Alat Lab DKV
-- **Alamat Vercel (URL):** [https://alat-dkv.vercel.app](https://alat-dkv.vercel.app) _(Sesuaikan dengan URL deployment Vercel Anda)_
-
----
+- **Alamat Vercel (URL):** [https://alat-dkv.vercel.app](https://alat-dkv.vercel.app)
+- **Alamat Github: ** [https://github.com/salsafinarpl1-create/alat_dkv](https://github.com/salsafinarpl1-create/alat_dkv)
 
 ## 2. Cara Menjalankan di Laptop (Lokal)
 
