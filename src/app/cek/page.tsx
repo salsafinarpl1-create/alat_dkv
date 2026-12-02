@@ -16,7 +16,7 @@ import {
 
 export default function CekStatusPage() {
   const [state, formAction, pending] = useActionState(
-    async (prevState: any, formData: FormData) => {
+    async (prevState: unknown, formData: FormData) => {
       const nomor = Number(formData.get("nomor"));
       const peminjam = String(formData.get("peminjam") || "");
       return await cekStatusPeminjaman(nomor, peminjam);
